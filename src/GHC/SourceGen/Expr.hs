@@ -28,6 +28,7 @@ module GHC.SourceGen.Expr
     , fromThenTo
     ) where
 
+import qualified Data.List.NonEmpty as NonEmpty
 import GHC.Hs.Expr
 import GHC.Hs.Extension (GhcPs)
 #if MIN_VERSION_ghc(9,10,0)
@@ -164,7 +165,7 @@ if' x y z = mkHsIf
 -- >     ]
 multiIf :: [GuardedExpr] -> HsExpr'
 #if MIN_VERSION_ghc(9,12,0)
-multiIf = withPlaceHolder (HsMultiIf (NoEpTok, NoEpTok, NoEpTok)) . map mkLocated
+multiIf = withPlaceHolder (HsMultiIf (NoEpTok, NoEpTok, NoEpTok)) . NonEmpty.fromList . map mkLocated
 #elif MIN_VERSION_ghc(9,10,0)
 multiIf = withPlaceHolder (HsMultiIf []) . map mkLocated
 #elif MIN_VERSION_ghc(9,4,0)

@@ -210,7 +210,7 @@ patBindGRHSs p g =
     bindB
         $ withPlaceHolder
             (withPlaceHolder
-                (noExt PatBind (builtPat p) (noExt HsNoMultAnn) (mkGRHSs g)))
+                (noExt PatBind (builtPat p) (HsUnannotated EpPatBind) (mkGRHSs g)))
 #elif MIN_VERSION_ghc(9,6,0)
     bindB
         $ withPlaceHolder

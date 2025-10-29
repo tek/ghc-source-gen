@@ -91,7 +91,7 @@ import GHC.Hs.Type
     , LHsType
 #if MIN_VERSION_ghc(8,6,0)
     , HsWildCardBndrs (..)
-    , ConDeclField (..)
+    , HsConDeclField (..)
 #endif
 #if MIN_VERSION_ghc(8,8,0)
     , HsArg(..)
@@ -483,10 +483,10 @@ data' = newOrDataType DataType
 -- > prefixCon "Foo" [field (var "a"), field (var "Int")]
 prefixCon :: OccNameStr -> [Field] -> ConDecl'
 prefixCon name fields = renderCon98Decl name
-    $ prefixCon' $ map (hsUnrestricted . renderField) fields
+    $ prefixCon' $ map (hsPlainTypeField . renderField) fields
   where
 #if MIN_VERSION_ghc(9,2,0)
-    prefixCon' = PrefixCon []
+    prefixCon' = PrefixCon
 #else
     prefixCon' = PrefixCon
 #endif
@@ -499,7 +499,7 @@ prefixCon name fields = renderCon98Decl name
 -- > infixCon (field (var "A" @@ var "b")) ":+:" (field (Var "C" @@ var "d"))
 infixCon :: Field -> OccNameStr -> Field -> ConDecl'
 infixCon f name f' = renderCon98Decl name
-    $ InfixCon (hsUnrestricted $ renderField f) (hsUnrestricted $ renderField f')
+    $ InfixCon (hsPlainTypeField $ renderField f) (hsPlainTypeField $ renderField f')
 
 -- | Declares Haskell-98-style record constructor for a data or type
 -- declaration.
@@ -512,18 +512,26 @@ recordCon name fields = renderCon98Decl name
     $ RecCon $ mkLocated $ map mkLConDeclField fields
   where
     mkLConDeclField (n, f) =
-#if MIN_VERSION_ghc(9,10,0)
-        mkLocated $ ConDeclField noAnn
+#if MIN_VERSION_ghc(9,12,0)
+        mkLocated $ HsConDeclRecField NoExtField
                         [mkLocated $ withPlaceHolder $ noExt FieldOcc $ valueRdrName $ unqual n]
+                        (hsPlainTypeField (renderField f))
+#elif MIN_VERSION_ghc(9,10,0)
+        mkLocated $ HsConDeclField noAnn
+                        [mkLocated $ withPlaceHolder $ noExt FieldOcc $ valueRdrName $ unqual n]
+                        (renderField f)
+                        Nothing
 #elif MIN_VERSION_ghc(9,4,0)
         mkLocated $ withEpAnnNotUsed ConDeclField
                         [mkLocated $ withPlaceHolder $ noExt FieldOcc $ valueRdrName $ unqual n]
+                        (renderField f)
+                        Nothing
 #else
         mkLocated $ withEpAnnNotUsed ConDeclField
                         [builtLoc $ withPlaceHolder $ noExt FieldOcc $ valueRdrName $ unqual n]
-#endif
                         (renderField f)
                         Nothing
+#endif
 
 -- | An individual argument of a data constructor.  Contains a type for the field,
 -- and whether the field is strict or lazy.
@@ -750,7 +758,7 @@ patSynBind :: OccNameStr -> [OccNameStr] -> Pat' -> HsDecl'
 #if MIN_VERSION_ghc(9,10,0)
 patSynBind n ns p = bindB $ noExt PatSynBind
                     $ withPlaceHolder (PSB noAnn (valueRdrName $ unqual n))
-                        (PrefixCon [] (map (valueRdrName . unqual) ns))
+                        (PrefixCon (map (valueRdrName . unqual) ns))
                         (builtPat p)
                         ImplicitBidirectional
 #else

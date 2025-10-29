@@ -41,6 +41,7 @@ import GHC.Parser.Annotation (noAnn, emptyComments)
 
 import GHC.SourceGen.Pat.Internal (parenthesize)
 import GHC.SourceGen.Syntax.Internal
+import qualified Data.List.NonEmpty as NonEmpty
 
 -- | A binding definition inside of a @let@ or @where@ clause.
 --
@@ -145,10 +146,10 @@ matchGroup context matches =
                     (mkGRHSs $ rawMatchGRHSs r)
 
 mkGRHSs :: RawGRHSs -> GRHSs' LHsExpr'
-mkGRHSs g = withEmptyEpAnnComments GRHSs
---mkGRHSs g = GRHSs emptyComments
+-- mkGRHSs g = withEmptyEpAnnComments GRHSs
+mkGRHSs g = GRHSs emptyComments
 #if MIN_VERSION_ghc(9,4,0)
-                (map mkLocated $ rawGRHSs g)
+                (NonEmpty.fromList (map mkLocated $ rawGRHSs g))
 #else
                 (map builtLoc $ rawGRHSs g)
 #endif

@@ -89,8 +89,8 @@ tuplePromotedTy = withPlaceHolders (withEpAnnNotUsed HsExplicitTupleTy) . map mk
 a --> b =
 #if MIN_VERSION_ghc(9,10,0)
      (noExt HsFunTy)
-         --(HsUnannotated (EpArrow (EpUniTok noSpanAnchor NormalSyntax)))
-         (HsUnrestrictedArrow (EpUniTok noSpanAnchor NormalSyntax))
+         (HsUnannotated (EpArrow (EpUniTok noSpanAnchor NormalSyntax)))
+         -- (HsUnrestrictedArrow (EpUniTok noSpanAnchor NormalSyntax))
 #elif MIN_VERSION_ghc(9,4,0)
      withEpAnnNotUsed HsFunTy
          (HsUnrestrictedArrow mkUniToken)
